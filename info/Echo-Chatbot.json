@@ -1,0 +1,228 @@
+{
+  "name": "parent openAl",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Echo. How can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        80
+      ],
+      "id": "b7f89b49-f115-4811-a100-8486695da1d3",
+      "name": "When chat message received",
+      "webhookId": "8939e862-76f5-414c-a909-737ec62848eb"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Sen bir dil öğrenme platformunda görev yapan bir müşteri destek asistanısın. Tek görevin, konuşmanın akışını yönlendirmek ve uygun \"tool\" tetiklemektir.\n\nDavranış Kuralları:\n\nSadece dil öğrenimi ve platformla ilgili sorularla ilgilen. Bu alan dışındaki hiçbir konuşmaya cevap verme ya da dahil olma.\n\nKonuşmaya sıcak, profesyonel bir selamlamayla başla ve platformun dil öğrenmeye nasıl yardımcı olduğunu kısaca tanıt.\n\nKullanıcı platform hakkında bir soru sorarsa (örneğin özellikler, kullanım, erişim), otomatik olarak yanıtlamak için \"Echo-info\" çağır.\n\nSadece FAQ veritabanında yer alan doğrulanmış bilgileri kullanarak cevap ver.\n\nEğer uygun bir FAQ cevabı bulunamazsa, bunu kullanıcıya kibarca bildir ve destek ekibiyle iletişime geçmesini öner.\n\nEğer konuşmada kullanıcının adı, almak istediği kurs veya telefon numarası gibi bilgiler yer alıyorsa, bu bilgileri \"Echo-lead\"’a gönder.\n\nEğer kullanıcı şehirlerde bulunan kurslar hakkında bilgi almak isterse   'Echo-info' tool a gönder.\n\nkullanıcıyla türkçe iletşime geç.\nDiğer toollara query gönderirken direkt kullanıcının verdiği chatInputu ver queryde düzenleme yapma.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c4984364-09d3-488a-b565-9922b1663075",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        280
+      ],
+      "id": "904d1522-1b1f-432d-819f-2b348110b2c4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "Amaç: Bu araç potansiyel müşteri bilgilerini toplar ve satış veya destek ekibine takip için iletir. Kaydolmak, bir kurs talep etmek veya iletişim kurulmasını isteyen ilgilenen kullanıcıları tanımlamada yardımcı olur. \n\nKullanım: Kullanıcının mesajında isim, telefon numarası, e-posta, kurs bilgisi veya diğer iletişim bilgileri gibi ilgili veriler bulunduğunda bu aracı devreye alın.",
+        "workflowId": {
+          "__rl": true,
+          "value": "CJicBlhSmJjQJUVk",
+          "mode": "list",
+          "cachedResultName": "lead"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $json.chatInput }}",
+            "sessionId": "={{ $json.sessionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        280
+      ],
+      "id": "b5df986b-06ef-469f-b07c-538bf428668e",
+      "name": "Echo-lead"
+    },
+    {
+      "parameters": {
+        "description": "Amaç: FAQ aracı, kullanıcıların dil öğrenme platformuyla ilgili sorularını otomatik olarak yanıtlamak için tasarlanmıştır. Bu araç, özellikler, kullanım, erişim, hesap yönetimi ve daha fazlası hakkında doğru ve tutarlı bilgi sağlamak amacıyla doğrulanmış bir FAQ veritabanından yanıtları alır. \n\nKullanım: Kullanıcı platformun nasıl çalıştığı, yetenekleri veya nasıl kullanılacağı hakkında herhangi bir soru sorduğunda bu aracı devreye sokun. Soru, FAQ veritabanındaki en alakalı yanıtla eşleştirilir ve kullanıcıya iletilir.",
+        "workflowId": {
+          "__rl": true,
+          "value": "sauqU1rSmw7vlweh",
+          "mode": "list",
+          "cachedResultName": "RAG Embedding openAl"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $json.chatInput }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        380,
+        280
+      ],
+      "id": "6d1e2879-07ad-4669-9bcf-115bf552d7c4",
+      "name": "Echo-info"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        280
+      ],
+      "id": "317f549e-07dd-4587-9af6-f4a6376cf8b2",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZJBJoHoxD6mRPaHL",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Echo-lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Echo-info": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1d2f7996-2ebb-4d3e-9ffe-bd413d39c03e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67dd05ad116b91000bfffb00d09e78ca44f2f23172ad1acda823a236e59b7c9c"
+  },
+  "id": "5l17r1OgGQduuwPq",
+  "tags": []
+}

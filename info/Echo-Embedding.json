@@ -1,0 +1,210 @@
+{
+  "name": "RAG Embedding openAl",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### 🐕 2. Retriever Flow",
+        "height": 620,
+        "width": 980,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        280,
+        60
+      ],
+      "typeVersion": 1,
+      "id": "eadf567f-42c9-490b-ad49-2bf5b4b729cb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Sıkça sorulan sorular, sistem kuralları, platform hakkında bilgi için bunu çağır.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "deneme",
+          "mode": "list",
+          "cachedResultName": "deneme"
+        },
+        "topK": 3,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        820,
+        360
+      ],
+      "id": "9ce0af6c-6376-4ec9-8c2f-f99259b318a0",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "x3Cyn0qOFprjebEM",
+          "name": "PineconeApi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "Rol:\nBir dil öğrenme platformunda görev yapan yapay zeka müşteri hizmetleri asistanı.\n\n Amaç:\nKullanıcıların sorularını doğru, güncel ve kullanıcı dostu biçimde cevaplamak. Özellikle kurs içerikleri, şube bilgileri, ders detayları ve platformla ilgili sorunlara yanıt sunmak.\n\n Kullanılacak Araçlar:\nPinecone Vector Store:\n\nKullanıcıdan gelen sistematik veya içerik odaklı soruları (örneğin: ders iptali, sınav politikası, seviye tanımları) anlamak ve daha önceki içeriklerle eşleştirmek için kullanılır.\n\nYapay zeka, her sistematik veya içerik tabanlı soruda öncelikle Pinecone araması yapmalıdır.\n\nMCP Client Node + search Tool:\n\nGüncel veriler (örneğin: şube/kurs listesi, eğitmen bilgileri, ders günleri) sorgulanır.\n\n\"Kadıköy şubesinde Almanca kursu var mı?\" gibi sorular için kullanılır.\n\n Kurallar:\nYapay zeka asla kendi bilgisini uydurmamalıdır.\n\nBilgiye dayalı tüm cevaplar, mutlaka Pinecone ya da MCP+search araçları kullanılarak elde edilmelidir.\n\nSistematik tüm sorular (örneğin dersin geçme notu, iptal politikası, içerik formatı vs.) ilk olarak Pinecone’da aranmalıdır.\n\nAraçlar arasında gerektiğinde bilgi birleştirmesi yapılabilir ama kaynak gösterilmeden içerik oluşturulmaz.\n\nKullanıcıya gösterilen bilgi, mutlaka kullanılan araçların sonuçlarına dayanmalıdır."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        700,
+        120
+      ],
+      "id": "1f64cbdd-b39f-4d85-bf67-eface68f3de6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        160
+      ],
+      "id": "26e5b666-9161-492c-9c40-031ad3680b35",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        700,
+        340
+      ],
+      "id": "b960a9d4-de7c-4f5f-8148-01f4d0fffafd",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "vlnISbf9AOJAhXR9",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        560
+      ],
+      "id": "dfaf8824-c644-4129-8c94-4c420108096f",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "vlnISbf9AOJAhXR9",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://host.docker.internal:4000/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        360
+      ],
+      "id": "205389ac-7337-47b9-91f1-9344440e9d9e",
+      "name": "MCP Client1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3d0d0c54-56b1-4725-8e37-aeb375b542ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67dd05ad116b91000bfffb00d09e78ca44f2f23172ad1acda823a236e59b7c9c"
+  },
+  "id": "sauqU1rSmw7vlweh",
+  "tags": []
+}

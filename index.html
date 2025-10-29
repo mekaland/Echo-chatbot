@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Echo Chatbot </title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa, #e4ebf0, #d9e4ef, #f5f7fa);    
+    display: flex;
+    flex-direction: column; /* Column yapıyoruz */
+    min-height: 100vh; /* Tüm yüksekliği kapsa */
+    
+  }
+  
+
+  .container {
+    display: flex;
+    flex: 1; /* Footer’a kadar büyümesini sağlar */
+    width: 90%;
+    max-width: 1200px;
+    margin: 20px auto 0 auto; /* Ortalar, üstten boşluk */
+    background:#eae6e6;
+    border-radius: 30px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+    overflow: hidden;
+    
+  }
+
+  /* Sol panel */
+  .left-panel {
+    flex: 1;
+    background: linear-gradient(135deg, #d5d2ff, #cfc6c3);;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 50px;
+    color: #333;
+  }
+
+  .left-panel h1 {
+    font-size: 48px;
+    margin: 0 0 20px 0;
+  }
+
+  .left-panel p {
+    font-size: 20px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  /* Sağ panel */
+  .right-panel {
+    flex: 1;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  #embedded-chat {
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+
+  /* Footer */
+  footer {
+    width: 100%;
+    text-align: center;
+    padding: 15px 0;
+    background: #f0f4f8;
+    color: #555;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .container {
+      flex-direction: column;
+      height: auto;
+    }
+
+    .left-panel, .right-panel {
+      width: 100%;
+      height: 50%;
+      border-radius: 0;
+      padding: 30px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="left-panel">
+    <h1>Echo Chatbot</h1>
+    <p>Müşteri isteklerini hızla yansıtan etkili iletişim aracı<br>Hadi, sohbete başla!</p>
+  </div>
+  <div class="right-panel">
+    <iframe 
+      id="embedded-chat" 
+      src="https://allegedly-blessed-cow.ngrok-free.app/webhook/8939e862-76f5-414c-a909-737ec62848eb/chat" 
+      frameborder="0"
+      allowfullscreen>
+    </iframe>
+  </div>
+</div> 
+
+<footer>© 2025 | Geliştiren: Ecem Doğan | Akıllı Chatbot Entegrasyonu</footer>
+
+</body>
+</html>
